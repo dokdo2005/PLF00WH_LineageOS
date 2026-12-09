@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from plf00wh_diag.adapters import infer_mode, parse_usb_fixture
+from plf00wh_diag.adapters import diff_usb_devices, infer_mode, parse_macos_system_profiler, parse_usb_fixture
 from plf00wh_diag.cli import build_report, main
 from plf00wh_diag.model import ConnectionMode, ModelStatus
 from plf00wh_diag.runner import UnsafeCommand, validate_command
@@ -32,6 +32,25 @@ def test_allowlist_blocks_writes_and_shell_injection():
     for command in (("rkdeveloptool", "db", "loader.bin"), ("rkdeveloptool", "wl", "0", "x"), ("adb", "shell", "reboot"), ("adb", "devices;", "x")):
         with pytest.raises(UnsafeCommand):
             validate_command(command)
+    assert validate_command(("system_profiler", "SPUSBDataType", "-json"))
+    with pytest.raises(UnsafeCommand):
+        validate_command(("system_profiler", "SPUSBDataType"))
+
+
+def test_macos_json_tree_and_invalid_json():
+    payload = Path("fixtures/macos/system_profiler_usb.json").read_text(encoding="utf-8")
+    devices, errors = parse_macos_system_profiler(payload)
+    assert not errors and devices[0].vid == "2207"
+    assert devices[0].location == "0x00120000"
+    assert devices[0].serial == "private-serial"
+    assert parse_macos_system_profiler("not-json")[1]
+
+
+def test_usb_baseline_diff_ignores_serial_identity():
+    before = parse_usb_fixture(["2207:330c|Rockchip|Loader|old|usb"])
+    after = parse_usb_fixture(["2207:330c|Rockchip|Loader|new|usb", "1234:5678|Other|Keyboard|x|hid"])
+    diff = diff_usb_devices(before, after)
+    assert len(diff["added"]) == 1 and not diff["removed"]
 
 
 def test_reports_share_diagnostic_id(tmp_path: Path, capsys):

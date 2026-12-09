@@ -1,0 +1,18 @@
+{
+  "SPUSBDataType": [
+    {
+      "_name": "USB 3.1 Bus",
+      "location_id": "0x00100000",
+      "_items": [
+        {
+          "USB Vendor Name": "Rockchip",
+          "USB Product Name": "MaskROM",
+          "USB Vendor ID": "0x2207",
+          "USB Product ID": "0x330c",
+          "USB Serial Number": "private-serial",
+          "location_id": "0x00120000"
+        }
+      ]
+    }
+  ]
+}

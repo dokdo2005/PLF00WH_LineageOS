@@ -2,6 +2,8 @@
 
 상태: `Confirmed` — mock/synthetic fixture와 소스 검토를 기준으로 구현됨. 실기기 동작은 `Unknown`.
 
+macOS에서는 `system_profiler SPUSBDataType -json`을 우선 사용한다. JSON 파서는 USB tree depth와 `USB Vendor ID`, `USB Product ID`, 제조사/제품명, `location_id`, serial을 읽고 serial은 보고서에서 마스킹한다. `ioreg -p IOUSB -l -w 0`은 허용된 보조 조회 경로다.
+
 ## Commands
 
 ```text
@@ -10,6 +12,8 @@ python -m plf00wh_diag.cli scan --fixture fixtures/usb/loader.txt
 python -m plf00wh_diag.cli identify --fixture fixtures/usb/multi.txt
 python -m plf00wh_diag.cli inspect --fixture fixtures/usb/none.txt
 python -m plf00wh_diag.cli report --fixture fixtures/usb/loader.txt --out diagnostics
+python -m plf00wh_diag.cli scan --save-baseline diagnostics/before.json
+python -m plf00wh_diag.cli scan --baseline diagnostics/before.json
 ```
 
 `--fixture`가 없으면 Linux에서 `/sys/bus/usb/devices`를 읽는다. Windows는 PowerShell 장치 열거 adapter의 연결 지점만 정의했으며, 현재 기본 경로는 안전하게 빈 결과를 유지한다. ADB/Fastboot/rkdeveloptool은 설치 여부와 고정된 읽기 전용 조회 명령을 adapter로 연동할 수 있지만, 이번 CLI 기본 동작은 외부 명령을 자동 실행하지 않는다.

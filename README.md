@@ -21,3 +21,5 @@ Phase 0/1의 조사·문서화만 수행합니다. 다음 단계에서는 기기
 
 Phase 2.1의 읽기 전용 진단 도구는 `python -m plf00wh_diag.cli doctor` 또는 `scan`으로 실행할 수 있습니다. 실기기 없이 `--fixture`를 사용한 synthetic USB 입력을 지원하며, 보고서는 `report --out diagnostics`로 생성합니다. `diagnostics/`는 Git 추적에서 제외됩니다.
 
+macOS 지원과 최초 연결 절차는 `docs/hardware/05-macos-setup.md`와 `docs/hardware/04-first-device-connection.md`를 참조하십시오. 실제 기기 연결·플래싱·RAM Loader 업로드는 아직 수행하지 않았습니다.
+

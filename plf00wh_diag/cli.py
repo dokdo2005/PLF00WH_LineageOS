@@ -2,18 +2,27 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 from pathlib import Path
 
 from . import __version__
-from .adapters import available_tools, enumerate_linux_sysfs, infer_mode, parse_usb_fixture
+from .adapters import available_tools, diff_usb_devices, enumerate_linux_sysfs, enumerate_macos_system_profiler, infer_mode, parse_usb_fixture
 from .model import ConnectionMode, DiagnosticReport, ModelStatus, USBDevice
-from .runner import CommandRunner, UnsafeCommand
+from .runner import CommandRunner
 
 
 def build_report(fixture: Path | None = None) -> DiagnosticReport:
     report = DiagnosticReport(tool_version=__version__)
-    devices = parse_usb_fixture(fixture.read_text().splitlines()) if fixture else enumerate_linux_sysfs()
+    errors: list[str] = []
+    if fixture:
+        devices = parse_usb_fixture(fixture.read_text(encoding="utf-8").splitlines())
+    elif platform.system() == "Darwin":
+        devices, errors, metadata = enumerate_macos_system_profiler(CommandRunner())
+        report.hardware_information.update(metadata)
+    else:
+        devices = enumerate_linux_sysfs()
     report.usb_devices = [device.masked() for device in devices]
+    report.errors.extend(errors)
     report.connection_mode = infer_mode(devices).value
     if any(device.vid == "2207" for device in devices):
         report.model_identification_status = ModelStatus.ROCKCHIP_DETECTED.value
@@ -30,8 +39,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("command", choices=("doctor", "scan", "identify", "inspect", "report"))
     parser.add_argument("--fixture", type=Path)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--save-baseline", type=Path)
     args = parser.parse_args(argv)
     report = build_report(args.fixture)
+    if args.baseline and args.baseline.is_file():
+        baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+        before = [USBDevice(**device) for device in baseline.get("usb_devices", [])]
+        after = [USBDevice(**device) for device in report.usb_devices]
+        report.evidence.append({"status": "Confirmed", "usb_diff": diff_usb_devices(before, after)})
+    if args.save_baseline:
+        args.save_baseline.write_text(report.to_json(), encoding="utf-8")
     if args.command == "doctor":
         print(json.dumps({"tool_version": __version__, "external_tools": available_tools()}, indent=2))
         return 0

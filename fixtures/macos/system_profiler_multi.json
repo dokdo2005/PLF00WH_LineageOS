@@ -1,0 +1,8 @@
+{
+  "SPUSBDataType": [
+    {"_name": "USB Bus", "_items": [
+      {"USB Vendor Name": "Generic", "USB Product Name": "Keyboard", "USB Vendor ID": "0x1234", "USB Product ID": "0x5678", "location_id": "0x1"},
+      {"USB Vendor Name": "Android", "USB Product Name": "ADB", "USB Vendor ID": "0x18d1", "USB Product ID": "0x4ee7", "location_id": "0x2"}
+    ]}
+  ]
+}

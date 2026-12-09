@@ -24,6 +24,10 @@ ALLOWLIST: dict[str, set[str]] = {
     "fastboot": {"devices", "--version", "getvar"},
     "rkdeveloptool": {"ld", "rfi", "ppt", "-V", "--version"},
     "powershell": {"Get-PnpDevice", "Get-CimInstance"},
+    "system_profiler": {"SPUSBDataType"},
+    "ioreg": {"-p"},
+    "sw_vers": {"-productName"},
+    "uname": {"-m"},
 }
 
 
@@ -47,6 +51,14 @@ def validate_command(argv: Sequence[str]) -> tuple[str, ...]:
             ("getprop", "ro.boot.avb_version"),
         }:
             raise UnsafeCommand("adb shell command is not a fixed read-only query")
+    if executable == "system_profiler" and values != ("system_profiler", "SPUSBDataType", "-json"):
+        raise UnsafeCommand("only JSON USB system_profiler query is allowed")
+    if executable == "ioreg" and values != ("ioreg", "-p", "IOUSB", "-l", "-w", "0"):
+        raise UnsafeCommand("only the fixed read-only IOUSB ioreg query is allowed")
+    if executable == "sw_vers" and values != ("sw_vers", "-productName", "-productVersion", "-buildVersion"):
+        raise UnsafeCommand("only fixed sw_vers metadata query is allowed")
+    if executable == "uname" and values != ("uname", "-m"):
+        raise UnsafeCommand("only architecture uname query is allowed")
     return values
 
 

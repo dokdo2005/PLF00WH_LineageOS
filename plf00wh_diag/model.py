@@ -42,6 +42,8 @@ class USBDevice:
     serial: str | None = None
     interfaces: list[str] = field(default_factory=list)
     source: str = "synthetic"
+    location: str | None = None
+    hierarchy: list[str] = field(default_factory=list)
 
     def masked(self) -> dict[str, Any]:
         value = asdict(self)

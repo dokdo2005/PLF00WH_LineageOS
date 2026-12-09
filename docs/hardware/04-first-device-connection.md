@@ -13,3 +13,17 @@
 
 실제 연결 후에는 VID/PID·인터페이스·문자열을 마스킹하여 보고하고, Rockchip 감지 결과를 모델 검증으로 과장하지 않는다. 핀맵과 포트 역할은 사진 또는 신뢰할 수 있는 출처로 확인되기 전까지 `Unknown`으로 둔다.
 
+macOS 최초 탐색 명령:
+
+```bash
+sw_vers -productName -productVersion -buildVersion
+uname -m
+system_profiler SPUSBDataType -json > /tmp/plf00wh-usb-before.json
+# 케이블 연결 또는 분리 후 다시 실행
+system_profiler SPUSBDataType -json > /tmp/plf00wh-usb-after.json
+python -m plf00wh_diag.cli scan --save-baseline diagnostics/before.json
+python -m plf00wh_diag.cli scan --baseline diagnostics/before.json
+```
+
+`ioreg -p IOUSB -l -w 0`은 필요할 때만 보조 증거로 수집한다. `sudo`, 핀셋 쇼트, 초기화 버튼, MaskROM 강제 진입은 최초 절차에 포함하지 않는다.
+
