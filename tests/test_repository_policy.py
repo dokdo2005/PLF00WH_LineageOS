@@ -21,7 +21,7 @@ def test_required_phase_documents_exist():
 
 def test_documents_use_evidence_labels():
     documents = list((ROOT / "docs").rglob("*.md"))
-    content = "\n".join(path.read_text() for path in documents)
+    content = "\n".join(path.read_text(encoding="utf-8") for path in documents)
     for label in ("Confirmed", "Reported", "Inferred", "Unknown"):
         assert label in content
 
