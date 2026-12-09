@@ -8,7 +8,11 @@
 
 PLF00WH/PLF02WH 구분, 커널 빌드 보고, USB·부트 모드, 백업/복구, 파티션·Treble·AVB·GSI 조건과 위험을 문서화한다.
 
-## Phase 2 — 읽기 전용 실기기 진단 (예정)
+## Phase 2.1 — mock 기반 읽기 전용 진단 도구 (완료)
+
+ADB/Fastboot/rkdeveloptool/OS USB adapter의 allowlist 구조, synthetic fixture, JSON/TXT 보고서와 안전성 테스트를 추가했다. 실기기에는 접근하지 않았다.
+
+## Phase 2.2 — 읽기 전용 실기기 진단 (예정)
 
 사용자 승인 후에만 모델 문자열, USB VID/PID/serial, Loader/MaskROM 식별, GPT·파티션 표, 부트 이미지 메타데이터를 읽고 해시를 기록한다. 첫 단계에서는 쓰기 명령을 차단한다.
 

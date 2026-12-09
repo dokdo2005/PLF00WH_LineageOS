@@ -1,0 +1,1 @@
+18d1:4ee7|Android|Android Composite ADB Interface|fixture-adb|adb

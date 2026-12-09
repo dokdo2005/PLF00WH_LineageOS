@@ -30,4 +30,6 @@ build/
 # local/device identifiers
 *.serial
 device-profile.local.*
+diagnostics/*
+!diagnostics/.keep
 

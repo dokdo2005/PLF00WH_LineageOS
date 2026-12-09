@@ -19,3 +19,5 @@ Phase 0/1의 조사·문서화만 수행합니다. 다음 단계에서는 기기
 
 자세한 내용은 [ROADMAP.md](ROADMAP.md)와 [docs/research/04-phase1-report.md](docs/research/04-phase1-report.md)를 참조하십시오.
 
+Phase 2.1의 읽기 전용 진단 도구는 `python -m plf00wh_diag.cli doctor` 또는 `scan`으로 실행할 수 있습니다. 실기기 없이 `--fixture`를 사용한 synthetic USB 입력을 지원하며, 보고서는 `report --out diagnostics`로 생성합니다. `diagnostics/`는 Git 추적에서 제외됩니다.
+

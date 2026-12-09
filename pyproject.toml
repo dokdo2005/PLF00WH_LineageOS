@@ -12,6 +12,9 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
 
+[project.scripts]
+plf00wh-diag = "plf00wh_diag.cli:main"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
