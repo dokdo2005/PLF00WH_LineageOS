@@ -1,0 +1,33 @@
+# Device data and generated artifacts
+firmware/
+backups/
+dumps/
+images/
+*.img
+*.bin
+*.iso
+*.zip
+*.7z
+*.xz
+*.tar
+*.tgz
+*.log
+*.key
+*.pem
+*.apk
+*.aab
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# local/device identifiers
+*.serial
+device-profile.local.*
+
