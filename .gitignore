@@ -1,5 +1,7 @@
 # Device data and generated artifacts
 firmware/
+!docs/firmware/
+!docs/firmware/*.md
 backups/
 dumps/
 images/
