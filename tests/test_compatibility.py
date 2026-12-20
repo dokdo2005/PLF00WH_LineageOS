@@ -42,7 +42,7 @@ def test_metadata_json_partition_and_avb_are_offline_only():
     assert result["partition_analysis"]["evidence"]["partition.system"]["value"]["size_bytes"] == 1073741824
     assert result["partition_analysis"]["candidate_size_comparison"] == {"system": "fits", "vendor": "too_large"}
     avb = analyze(parse_metadata_json((FIXTURES / "avb.json").read_text(), "avb"))
-    assert avb["avb_boot_analysis"]["evidence"]["avb.metadata"]["value"] is None
+    assert avb["avb_boot_analysis"]["evidence"]["avb.metadata"]["value"] is True
 
 
 def test_schema_model_profile_size_and_privacy_rejection(tmp_path: Path):
