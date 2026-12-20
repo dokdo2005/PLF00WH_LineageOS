@@ -6,7 +6,7 @@ import platform
 from pathlib import Path
 
 from . import __version__
-from .adapters import available_tools, diff_usb_devices, enumerate_linux_sysfs, enumerate_macos_system_profiler, infer_mode, parse_usb_fixture
+from .adapters import adb_tool_metadata, available_tools, diff_usb_devices, enumerate_linux_sysfs, enumerate_macos_system_profiler, infer_mode, parse_usb_fixture
 from .model import ConnectionMode, DiagnosticReport, ModelStatus, USBDevice
 from .runner import CommandRunner
 
@@ -14,10 +14,11 @@ from .runner import CommandRunner
 def build_report(fixture: Path | None = None) -> DiagnosticReport:
     report = DiagnosticReport(tool_version=__version__)
     errors: list[str] = []
+    runner = CommandRunner()
     if fixture:
         devices = parse_usb_fixture(fixture.read_text(encoding="utf-8").splitlines())
     elif platform.system() == "Darwin":
-        devices, errors, metadata = enumerate_macos_system_profiler(CommandRunner())
+        devices, errors, metadata = enumerate_macos_system_profiler(runner)
         report.hardware_information.update(metadata)
     else:
         devices = enumerate_linux_sysfs()
@@ -30,6 +31,8 @@ def build_report(fixture: Path | None = None) -> DiagnosticReport:
     if not devices:
         report.connection_mode = ConnectionMode.NONE.value
     report.external_tool_versions = {name: ("available" if present else "missing") for name, present in available_tools().items()}
+    report.external_tool_versions["adb_metadata"] = adb_tool_metadata(runner)
+    report.executed_commands = [result.summary() for result in runner.history]
     report.evidence.append({"status": "Unknown", "fact": "No PLF00WH model verification was attempted."})
     return report
 

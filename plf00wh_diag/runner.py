@@ -17,6 +17,13 @@ class CommandResult:
     stderr: str
     timed_out: bool = False
 
+    def summary(self) -> dict[str, object]:
+        return {
+            "argv": list(self.argv),
+            "returncode": self.returncode,
+            "timed_out": self.timed_out,
+        }
+
 
 # Only read-only discovery/version operations belong here. Never add db/wl/rd.
 ALLOWLIST: dict[str, set[str]] = {
@@ -65,6 +72,7 @@ def validate_command(argv: Sequence[str]) -> tuple[str, ...]:
 class CommandRunner:
     def __init__(self, timeout: float = 5.0):
         self.timeout = timeout
+        self.history: list[CommandResult] = []
 
     def run(self, argv: Sequence[str]) -> CommandResult:
         safe_argv = validate_command(argv)
@@ -73,9 +81,15 @@ class CommandRunner:
                 safe_argv, capture_output=True, text=True, timeout=self.timeout,
                 shell=False, check=False,
             )
-            return CommandResult(safe_argv, completed.returncode, completed.stdout, completed.stderr)
+            result = CommandResult(safe_argv, completed.returncode, completed.stdout, completed.stderr)
+            self.history.append(result)
+            return result
         except subprocess.TimeoutExpired as exc:
-            return CommandResult(safe_argv, -1, exc.stdout or "", exc.stderr or "", True)
+            result = CommandResult(safe_argv, -1, exc.stdout or "", exc.stderr or "", True)
+            self.history.append(result)
+            return result
         except OSError as exc:
-            return CommandResult(safe_argv, 127, "", str(exc))
+            result = CommandResult(safe_argv, 127, "", str(exc))
+            self.history.append(result)
+            return result
 

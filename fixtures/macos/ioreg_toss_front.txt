@@ -1,0 +1,8 @@
++-o TOSS_Front@00120000  <class IOUSBHostDevice, id 0x1>
+    "USB Vendor Name" = "SUNMI"
+    "USB Product Name" = "TOSS_Front"
+    "idVendor" = 8711
+    "idProduct" = 6
+    "USB Serial Number" = "private-serial"
+    "USB Link Speed" = 480
+    "location_id" = "0x00120000"

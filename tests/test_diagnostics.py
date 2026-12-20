@@ -3,7 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from plf00wh_diag.adapters import diff_usb_devices, infer_mode, parse_macos_system_profiler, parse_usb_fixture
+from plf00wh_diag.adapters import (
+    adb_tool_metadata, diff_usb_devices, enumerate_macos_system_profiler, infer_mode, parse_adb_observation,
+    parse_ioreg_usb, parse_macos_system_profiler, parse_sw_vers, parse_usb_fixture,
+)
 from plf00wh_diag.cli import build_report, main
 from plf00wh_diag.model import ConnectionMode, ModelStatus
 from plf00wh_diag.runner import UnsafeCommand, validate_command
@@ -44,6 +47,73 @@ def test_macos_json_tree_and_invalid_json():
     assert devices[0].location == "0x00120000"
     assert devices[0].serial == "private-serial"
     assert parse_macos_system_profiler("not-json")[1]
+
+
+def test_ioreg_fallback_and_usb_id_normalization():
+    payload = Path("fixtures/macos/ioreg_toss_front.txt").read_text(encoding="utf-8")
+    devices = parse_ioreg_usb(payload)
+    assert len(devices) == 1
+    assert devices[0].vid == "2207" and devices[0].pid == "0006"
+    assert devices[0].manufacturer == "SUNMI"
+    assert devices[0].product == "TOSS_Front"
+    assert devices[0].link_speed_mbps == 480
+
+
+def test_empty_system_profiler_uses_ioreg_fallback():
+    class FakeResult:
+        returncode = 0
+        timed_out = False
+        stderr = ""
+        def __init__(self, stdout):
+            self.stdout = stdout
+
+    class FakeRunner:
+        def run(self, argv):
+            if argv[0] == "system_profiler":
+                return FakeResult('{"SPUSBDataType": []}')
+            if argv[0] == "ioreg":
+                return FakeResult(Path("fixtures/macos/ioreg_toss_front.txt").read_text())
+            if argv[0] == "sw_vers":
+                return FakeResult("ProductName: macOS\nProductVersion: 27.2.1\nBuildVersion: 26B131\n")
+            return FakeResult("arm64\n")
+
+    devices, errors, metadata = enumerate_macos_system_profiler(FakeRunner())
+    assert not errors and devices[0].product == "TOSS_Front"
+    assert metadata["macos_product_version"] == "27.2.1"
+    assert metadata["macos_build_version"] == "26B131"
+
+
+def test_adb_states_and_closed_services_are_separate():
+    unauthorized = parse_adb_observation("List of devices attached\nSERIAL\tunauthorized\n")
+    assert unauthorized["transport"] == "connected"
+    assert unauthorized["authentication"] == "unauthorized"
+    assert unauthorized["devices"][0]["serial"] == "<redacted>"
+    observed = parse_adb_observation(
+        "List of devices attached\nSERIAL\tdevice\n",
+        "error: closed", "connect failed: closed", "abb, fixed_shell"
+    )
+    assert observed["authentication"] == "authenticated"
+    assert observed["shell_service"] == "closed"
+    assert observed["sync_service"] == "closed"
+    assert observed["features"] == ["abb, fixed_shell"]
+
+
+def test_sw_vers_keeps_product_and_build_versions_distinct():
+    assert parse_sw_vers("ProductName: macOS\nProductVersion: 27.2.1\nBuildVersion: 26B131\n") == {
+        "macos_product_name": "macOS", "macos_product_version": "27.2.1", "macos_build_version": "26B131"
+    }
+
+
+def test_adb_metadata_records_host_binary_without_device_access(monkeypatch):
+    from plf00wh_diag.runner import CommandResult
+    monkeypatch.setattr("shutil.which", lambda name: "/opt/adb" if name == "adb" else None)
+    class FakeRunner:
+        def run(self, argv):
+            assert argv == ("adb", "version")
+            return CommandResult(argv, 0, "Android Debug Bridge version 36.0.0\n", "")
+    metadata = adb_tool_metadata(FakeRunner())
+    assert metadata["path"] == "/opt/adb"
+    assert metadata["version"] == "Android Debug Bridge version 36.0.0"
 
 
 def test_usb_baseline_diff_ignores_serial_identity():

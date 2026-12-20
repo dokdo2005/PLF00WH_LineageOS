@@ -16,7 +16,19 @@ ADB/Fastboot/rkdeveloptool/OS USB adapter의 allowlist 구조, synthetic fixture
 
 macOS `system_profiler` JSON adapter, baseline/diff, Homebrew/source-build 문서, macOS fixture와 CI matrix를 추가했다. 실기기에는 접근하지 않았다.
 
-## Phase 2.2 — 읽기 전용 실기기 진단 (예정)
+## Phase 2.3.4 — 실기기 진단 결과 반영 (완료)
+
+PLF00WH의 macOS 실기기 관찰 결과를 반영했다. `system_profiler` 빈 결과에 대한 ioreg fallback, VID/PID 정규화, ADB transport/authentication/Shell/Sync 상태 분리, ProductVersion/BuildVersion 분리, serial masking과 명령 이력 기록을 추가했다. 원본 로그·펌웨어·개인정보는 저장하지 않는다.
+
+## Phase 2.4.1 — Rockchip Host Tool Preparation (계획)
+
+PLF00WH 전용 host tool과 공식 배포물의 provenance/SHA-256/dry-run 검증을 연구한다. RAM Loader 업로드와 쓰기 동작은 승인 전 구현·실행하지 않는다.
+
+## Phase 2.4.2 — 공식 Loader/Recovery 진입 방법 연구 (계획)
+
+제조사·공식 문서 기반의 안전한 진입 방법만 조사한다. RECOV/MaskROM 방식, 부트로더 상태와 파티션 구조는 근거가 없으면 Unknown으로 유지한다.
+
+## Phase 2.2 — 읽기 전용 실기기 진단 (superseded)
 
 사용자 승인 후에만 모델 문자열, USB VID/PID/serial, Loader/MaskROM 식별, GPT·파티션 표, 부트 이미지 메타데이터를 읽고 해시를 기록한다. 첫 단계에서는 쓰기 명령을 차단한다.
 

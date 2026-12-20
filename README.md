@@ -15,11 +15,13 @@ PLF00WH(토스프론트 1세대)에서 순정 커널·하드웨어 구성을 최
 
 ## 현재 단계
 
-Phase 0/1의 조사·문서화만 수행합니다. 다음 단계에서는 기기 식별, 읽기 전용 백업, 파티션/GSI 호환성 검증을 별도 승인 하에 진행합니다.
+Phase 2.3.4까지의 PLF00WH 실기기 관찰 결과를 반영했습니다. 실기기 쓰기, RAM Loader 업로드, 파티션 삭제, 강제 재부팅, Release 생성은 수행하지 않습니다. 다음 계획은 Phase 2.4.1 Rockchip Host Tool Preparation과 Phase 2.4.2 공식 Loader/Recovery 진입 방법 연구입니다.
 
 자세한 내용은 [ROADMAP.md](ROADMAP.md)와 [docs/research/04-phase1-report.md](docs/research/04-phase1-report.md)를 참조하십시오.
 
 Phase 2.1의 읽기 전용 진단 도구는 `python -m plf00wh_diag.cli doctor` 또는 `scan`으로 실행할 수 있습니다. 실기기 없이 `--fixture`를 사용한 synthetic USB 입력을 지원하며, 보고서는 `report --out diagnostics`로 생성합니다. `diagnostics/`는 Git 추적에서 제외됩니다.
 
 macOS 지원과 최초 연결 절차는 `docs/hardware/05-macos-setup.md`와 `docs/hardware/04-first-device-connection.md`를 참조하십시오. 실제 기기 연결·플래싱·RAM Loader 업로드는 아직 수행하지 않았습니다.
+
+실기기 결과 요약은 [Phase 2.3.4 보고서](docs/research/07-phase2.3.4-real-device-diagnostics.md)에 있습니다. 사실은 `Confirmed`, `Reported`, `Inferred`, `Unknown`으로 구분하며, RK3399·ab326/ab673·ADB 차단 의도·RECOV/MaskROM 방식·부트로더·파티션·GSI 호환성은 확정하지 않습니다.
 

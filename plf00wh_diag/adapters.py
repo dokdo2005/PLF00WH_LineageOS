@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import platform
 from pathlib import Path
 from typing import Iterable
 
@@ -30,8 +31,98 @@ def _usb_id(value: object) -> str | None:
     if value is None:
         return None
     text = str(value).strip().lower()
-    match = re.search(r"(?:0x)?([0-9a-f]{1,8})$", text)
+    if text.startswith("0x"):
+        try:
+            return f"{int(text, 16) & 0xffff:04x}"
+        except ValueError:
+            return None
+    if re.fullmatch(r"[0-9]+", text):
+        try:
+            return f"{int(text, 10) & 0xffff:04x}"
+        except ValueError:
+            return None
+    match = re.search(r"([0-9a-f]{1,8})$", text)
     return match.group(1).zfill(4)[-4:] if match else None
+
+
+def parse_ioreg_usb(payload: str) -> list[USBDevice]:
+    """Parse IOUSBHostDevice blocks from ioreg -p IOUSB -l -w 0 output."""
+    devices: list[USBDevice] = []
+    blocks = re.split(r"(?m)^\s*\+-o\s+", payload)
+    for block in blocks[1:]:
+        def value(*keys: str) -> str | None:
+            for key in keys:
+                match = re.search(rf'"{re.escape(key)}"\s*=\s*"?([^"\n]+)"?', block)
+                if match:
+                    return match.group(1).strip()
+            return None
+        vid = value("idVendor", "USB Vendor ID", "vendor_id")
+        pid = value("idProduct", "USB Product ID", "product_id")
+        if vid is None and pid is None:
+            continue
+        devices.append(USBDevice(
+            _usb_id(vid), _usb_id(pid), value("USB Vendor Name", "USB Vendor", "manufacturer"),
+            value("USB Product Name", "USB Product", "product") or block.splitlines()[0].split("@", 1)[0].strip(),
+            value("USB Serial Number", "serial_num", "serial"), [], "macos-ioreg",
+            value("location_id", "location"), [],
+            int(value("USB Link Speed", "link_speed") or 0) or None,
+        ))
+    return devices
+
+
+def parse_sw_vers(payload: str) -> dict[str, str]:
+    """Parse `sw_vers` output while keeping product and build versions distinct."""
+    values: dict[str, str] = {}
+    for line in payload.splitlines():
+        key, sep, value = line.partition(":")
+        if not sep:
+            continue
+        key = key.strip().lower().replace(" ", "_")
+        if key == "productversion":
+            values["macos_product_version"] = value.strip()
+        elif key == "buildversion":
+            values["macos_build_version"] = value.strip()
+        elif key == "productname":
+            values["macos_product_name"] = value.strip()
+    return values
+
+
+def parse_adb_devices(payload: str) -> dict[str, object]:
+    """Return transport and authentication state without exposing serials."""
+    rows: list[dict[str, str]] = []
+    for line in payload.splitlines():
+        if not line.strip() or line.startswith("List of devices"):
+            continue
+        parts = line.split()
+        if len(parts) >= 2:
+            rows.append({"serial": "<redacted>", "state": parts[1]})
+    states = [row["state"] for row in rows]
+    state = states[0] if states else "none"
+    return {
+        "transport": "connected" if state in {"device", "unauthorized", "offline"} else "not_detected",
+        "authentication": {"device": "authenticated", "unauthorized": "unauthorized", "offline": "offline"}.get(state, "unknown"),
+        "state": state,
+        "devices": rows,
+    }
+
+
+def parse_adb_service_error(payload: str) -> str:
+    lowered = payload.lower()
+    if "closed" in lowered:
+        return "closed"
+    if "connect failed" in lowered:
+        return "connect_failed"
+    return "unknown" if payload.strip() else "not_tested"
+
+
+def parse_adb_observation(devices_output: str, shell_error: str = "", sync_error: str = "", features: str = "") -> dict[str, object]:
+    result = parse_adb_devices(devices_output)
+    result.update({
+        "features": [line.strip() for line in features.splitlines() if line.strip()],
+        "shell_service": "accessible" if not shell_error.strip() else parse_adb_service_error(shell_error),
+        "sync_service": "accessible" if not sync_error.strip() else parse_adb_service_error(sync_error),
+    })
+    return result
 
 
 def parse_macos_system_profiler(payload: str | dict) -> tuple[list[USBDevice], list[str]]:
@@ -88,6 +179,12 @@ def enumerate_macos_system_profiler(runner: CommandRunner) -> tuple[list[USBDevi
     if result.returncode != 0:
         return [], [result.stderr or "system_profiler failed"], {}
     devices, errors = parse_macos_system_profiler(result.stdout)
+    if not devices:
+        ioreg = runner.run(("ioreg", "-p", "IOUSB", "-l", "-w", "0"))
+        if ioreg.returncode == 0 and not ioreg.timed_out:
+            devices = parse_ioreg_usb(ioreg.stdout)
+        else:
+            errors.append("ioreg fallback unavailable or failed")
     metadata: dict[str, str] = {}
     for command, args, field in (
         ("sw_vers", ("-productName", "-productVersion", "-buildVersion"), "macos_version"),
@@ -95,7 +192,10 @@ def enumerate_macos_system_profiler(runner: CommandRunner) -> tuple[list[USBDevi
     ):
         info = runner.run((command, *args))
         if info.returncode == 0 and not info.timed_out:
-            metadata[field] = info.stdout.strip()
+            if command == "sw_vers":
+                metadata.update(parse_sw_vers(info.stdout))
+            else:
+                metadata[field] = info.stdout.strip()
         else:
             errors.append(f"{command} unavailable or failed")
     return devices, errors, metadata
@@ -125,6 +225,22 @@ def available_tools() -> dict[str, bool]:
     return {name: shutil.which(name) is not None for name in (
         "adb", "fastboot", "rkdeveloptool", "powershell", "system_profiler", "ioreg", "sw_vers", "uname"
     )}
+
+
+def adb_tool_metadata(runner: CommandRunner) -> dict[str, str | None]:
+    """Describe the host adb binary; this never opens an Android service."""
+    path = shutil.which("adb")
+    result: dict[str, str | None] = {
+        "path": path,
+        "version": None,
+        "architecture": platform.machine(),
+    }
+    if path:
+        version = runner.run(("adb", "version"))
+        if version.returncode == 0 and not version.timed_out:
+            first = next((line.strip() for line in version.stdout.splitlines() if line.strip()), "")
+            result["version"] = first or None
+    return result
 
 
 def infer_mode(devices: list[USBDevice], command_outputs: dict[str, str] | None = None) -> ConnectionMode:

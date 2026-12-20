@@ -44,6 +44,7 @@ class USBDevice:
     source: str = "synthetic"
     location: str | None = None
     hierarchy: list[str] = field(default_factory=list)
+    link_speed_mbps: int | None = None
 
     def masked(self) -> dict[str, Any]:
         value = asdict(self)
@@ -59,12 +60,13 @@ class DiagnosticReport:
     timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     host_os: str = field(default_factory=platform.platform)
     tool_version: str = "0.1.0-alpha.0"
-    external_tool_versions: dict[str, str] = field(default_factory=dict)
+    external_tool_versions: dict[str, Any] = field(default_factory=dict)
     usb_devices: list[dict[str, Any]] = field(default_factory=list)
     connection_mode: str = ConnectionMode.NONE.value
     model_identification_status: str = ModelStatus.UNKNOWN.value
     firmware_profile: str = FirmwareProfile.UNKNOWN.value
     hardware_information: dict[str, Any] = field(default_factory=dict)
+    adb_information: dict[str, Any] = field(default_factory=dict)
     evidence: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
