@@ -29,6 +29,9 @@ dist/
 build/
 *.egg-info/
 
+# Android/Gradle generated state
+.gradle/
+
 # local/device identifiers
 *.serial
 device-profile.local.*

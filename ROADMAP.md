@@ -44,6 +44,10 @@ RK3399 일반 플랫폼 기능, 공개 Linux/Rockchip/Android/LineageOS kernel �
 
 정제된 evidence JSON, Android properties, VINTF XML, partition/AVB/boot metadata와 kernel config를 외부 명령 없이 분석하는 compatibility CLI와 schema를 추가했다. 입력 제한·XML 안전성·privacy masking·PLF00WH/AB767 범위 검증·ABI/Treble/VNDK/VINTF/partition/AVB 분석·GSI 후보 matrix·recovery HOLD enforcement를 synthetic fixture로 검증한다. 실제 AB767 evidence는 변경하지 않으며, Unknown을 Compatible로 승격하지 않는다.
 
+## Phase 2.4.8 — Evidence Collector APK Prototype (구현 완료, emulator/실기기 검증 HOLD)
+
+Kotlin/Native Views prototype을 `android/evidence-collector/`에 추가했다. 공개 API collector, schema 1.0 mapper/validator, privacy allowlist, preview와 SAF user-approved JSON export를 포함하며 모든 export는 synthetic으로 강제한다. API 30 호환 범위에서 compile/target SDK 35, min SDK 30을 사용한다. 로컬 debug build, unit test, lint는 통과했지만 emulator instrumentation과 UI/export round-trip은 실행하지 않았다. 실제 PLF00WH 설치·실행은 승인하지 않으며 Phase 2.4.9 실기기 검증은 `HOLD`다.
+
 ## Phase 2.4.7 — Non-invasive Evidence Acquisition Research (완료, 2.4.2 HOLD 유지)
 
 Android Settings, Android 11 public API contract와 offline metadata의 증거 범위를 비교하고, `PLF00WH Evidence Collector`를 구현하지 않는 설계로 문서화했다. `android_public_api` allowlist schema와 ABI/process bitness, memory/storage, GL/display, feature declaration synthetic fixtures를 offline analyzer에 통합했다. 개인정보·비allowlist key는 거부하며, synthetic 결과는 AB767 profile evidence로 승격하지 않는다. Phase 2.4.8은 offline prototype 및 emulator-only test에 한해 GO로 평가하고, AB767 설치/실행은 승인하지 않는다.

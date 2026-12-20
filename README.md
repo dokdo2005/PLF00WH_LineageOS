@@ -35,3 +35,5 @@ Phase 2.4.6 오프라인 compatibility analyzer는 [연구 문서](docs/research
 
 Phase 2.4.7 비침습 증거 수집 연구는 [연구 결과](docs/research/15-non-invasive-evidence-acquisition.md), [Android API matrix](docs/research/16-android-public-api-matrix.md), [Collector 설계](docs/design/01-evidence-collector-apk.md), [schema mapping](docs/design/02-evidence-schema-android-api-mapping.md), [수집 경계](docs/hardware/10-evidence-acquisition-boundaries.md)를 참조하십시오. `android_public_api` synthetic export만 analyzer에 입력하며, APK는 빌드·설치·실행하지 않았습니다. Phase 2.4.8은 offline prototype/emulator-only 범위에서만 GO이고, Phase 2.4.2 recovery `HOLD`는 유지됩니다.
 
+Phase 2.4.8 prototype source는 [android/evidence-collector](android/evidence-collector/)와 [구현 문서](docs/design/02-evidence-collector-implementation.md), [prototype 보고서](docs/research/17-evidence-collector-prototype.md)를 참조하십시오. debug APK는 로컬에서만 생성되며 커밋하지 않습니다. 권한 없는 공개 API와 사용자 승인 SAF export만 사용하고, emulator가 확보되지 않은 실행은 성공으로 기록하지 않습니다.
+

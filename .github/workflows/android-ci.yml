@@ -1,0 +1,30 @@
+name: Android Evidence Collector CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install API 35 platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+      - name: Unit tests, lint, and debug APK
+        working-directory: android/evidence-collector
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - name: Verify manifest has no permissions
+        working-directory: android/evidence-collector
+        run: test -z "$(apkanalyzer manifest permissions app/build/outputs/apk/debug/app-debug.apk)"
