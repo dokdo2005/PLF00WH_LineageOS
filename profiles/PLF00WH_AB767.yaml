@@ -65,3 +65,20 @@ recovery_readiness:
   excluded_sources:
     - "PLF02WH AB799 procedures and binaries"
     - "Unverified firmware, loaders, partition maps, and recovery images"
+
+phase_2_4_5:
+  name: Independent Platform Research
+  status: complete
+  manufacturer_contact_required: false
+  phase_2_4_1:
+    rkdeveloptool_arm64_host_build: Confirmed
+    device_communication: Unknown
+    full_host_tool_preparation: Unknown
+  phase_2_4_2: HOLD
+  platform_research:
+    rk3399_general_capabilities: Reported
+    plf00wh_peripheral_implementation: Unknown
+    ab767_kernel_source_match: Unknown
+    lineageos_target_version: Unknown
+    gsi_compatibility: Unknown
+  safety: "Offline research only; no device commands, installation, boot experiment, partition access, or unverified binary execution."

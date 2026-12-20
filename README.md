@@ -15,7 +15,7 @@ PLF00WH(토스프론트 1세대)에서 순정 커널·하드웨어 구성을 최
 
 ## 현재 단계
 
-Phase 2.4.4까지의 PLF00WH 실기기 관찰 및 AB767 복구 준비 조사 결과를 반영했습니다. `4.19.193-ab767` 커널과 Firmware number `767` 조합을 `PLF00WH_AB767` 프로파일로 식별하지만, USB VID/PID만으로 확정하지 않으며 설치 호환성 검증으로 간주하지 않습니다. 공식 AB767 firmware/recovery 경로가 확인되지 않아 Phase 2.4.2는 `HOLD`입니다. 실기기 쓰기, RAM Loader 업로드, 파티션 삭제, 강제 재부팅, Release 생성은 수행하지 않습니다.
+Phase 2.4.5까지의 PLF00WH 실기기 관찰, AB767 복구 준비 및 독립 플랫폼 연구 결과를 반영했습니다. `4.19.193-ab767` 커널과 Firmware number `767` 조합을 `PLF00WH_AB767` 프로파일로 식별하지만, USB VID/PID만으로 확정하지 않으며 설치 호환성 검증으로 간주하지 않습니다. 공식 AB767 firmware/recovery 경로가 확인되지 않아 Phase 2.4.2는 `HOLD`입니다. 제조사 문의는 필수 조건이 아니며, 실기기 쓰기, RAM Loader 업로드, 파티션 삭제, 강제 재부팅, GSI 설치/부팅 실험, Release 생성은 수행하지 않습니다.
 
 자세한 내용은 [ROADMAP.md](ROADMAP.md)와 [docs/research/04-phase1-report.md](docs/research/04-phase1-report.md)를 참조하십시오.
 
@@ -28,4 +28,6 @@ macOS 지원과 최초 연결 절차는 `docs/hardware/05-macos-setup.md`와 `do
 AB767 프로파일과 공개 자료 조사는 [Phase 2.4.3 보고서](docs/research/07-plf00wh-ab767.md)와 [profiles/PLF00WH_AB767.yaml](profiles/PLF00WH_AB767.yaml)에 있습니다. AB326·AB673·AB799의 다른 기기 절차나 바이너리는 PLF00WH AB767에 혼용하지 않습니다.
 
 AB767 순정 firmware·복구 조사와 readiness 평가는 [Phase 2.4.4 보고서](docs/research/08-ab767-recovery-research.md) 및 [recovery readiness](docs/hardware/07-recovery-readiness.md)에 있습니다. 공식 package, RECOV 기능, Loader 통신, partition 구조, 복구 가능성은 확인되지 않은 항목을 `Unknown`으로 유지합니다.
+
+독립 RK3399 플랫폼·kernel·LineageOS 연구는 [platform research](docs/research/09-rk3399-platform-research.md), [kernel source comparison](docs/research/10-kernel-source-comparison.md), [LineageOS matrix](docs/research/11-lineageos-version-matrix.md), [community comparison](docs/research/12-community-project-comparison.md), [hardware matrix](docs/hardware/08-hardware-compatibility-matrix.md), [porting strategy](docs/research/13-porting-strategy.md)에 정리했습니다. RK3399 일반 기능과 PLF00WH 실제 구현을 구분하며, 최종 설치 버전이나 porting 전략은 확정하지 않습니다.
 

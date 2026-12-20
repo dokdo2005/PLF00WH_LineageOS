@@ -36,6 +36,10 @@ PLF00WH 전용 host tool과 공식 배포물의 provenance/SHA-256/dry-run 검�
 
 공식 AB767 firmware, service manual, RECOV 기능, recovery image, AB767 kernel source를 공개 자료에서 확인하지 못했다. PLF02WH AB799 자료는 PLF00WH 비적용으로 제외했다. 정상 Android에서 Rockusb 미감지와 host `rkdeveloptool` build 성공을 분리해 기록하고, 복구 readiness 전 항목을 Unknown/HOLD 중심으로 평가했다. 실기기 복구 검증은 수행하지 않았다.
 
+## Phase 2.4.5 — Independent Platform Research (완료, 2.4.2 HOLD 유지)
+
+RK3399 일반 플랫폼 기능, 공개 Linux/Rockchip/Android/LineageOS kernel 후보, 커뮤니티 프로젝트, LineageOS 18.1~22.x 비교, PLF00WH AB767 하드웨어 compatibility matrix와 A/B/C porting strategy를 문서화했다. 제조사 문의를 필수 조건으로 추가하지 않았다. RK3399 일반 사양이나 타 보드 소스를 AB767 구현·kernel source·호환성 증거로 승격하지 않았으며, 설치 버전과 porting 전략은 확정하지 않았다.
+
 ## Phase 2.2 — 읽기 전용 실기기 진단 (superseded)
 
 사용자 승인 후에만 모델 문자열, USB VID/PID/serial, Loader/MaskROM 식별, GPT·파티션 표, 부트 이미지 메타데이터를 읽고 해시를 기록한다. 첫 단계에서는 쓰기 명령을 차단한다.
