@@ -26,3 +26,5 @@ workflow 실행 결과는 아래 상태를 개별적으로 기록한다.
 - privacy and synthetic enforcement
 
 실행하지 않은 항목은 `Unknown / Not run`으로 유지한다. Phase 2.4.2와 Phase 2.4.9는 계속 `HOLD`다.
+
+첫 수동 실행 `50638509490`은 `sdkmanager: command not found`로 SDK setup 단계에서 실패했다. KVM, emulator boot, APK installation, instrumentation, runtime JSON 및 analyzer round-trip 단계에는 도달하지 않았으며, 이를 runtime 실패로 해석하지 않는다. workflow에는 SHA-pinned Android SDK setup action을 추가했다.
