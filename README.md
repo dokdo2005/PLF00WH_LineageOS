@@ -43,3 +43,5 @@ Phase 2.4.8.2 대체 runtime 연구는 [emulator recovery 보고서](docs/resear
 
 Phase 2.4.8.3 cloud runtime workflow 보강과 실행 결과는 [cloud emulator validation](docs/research/20-cloud-emulator-runtime-validation.md)에 기록합니다. KVM/acceleration, emulator serial, boot timeout, runtime-generated JSON 회수와 Python analyzer round-trip을 검사하며, SAF 검증은 별도 결과로 표시합니다.
 
+Cloud workflow 실행은 run `50638509490`에서 SDK setup 누락으로 중단되었고, 수정 후 run `50638676606`에서 `/dev/kvm` 미사용으로 `Blocked`되었습니다. 실제 emulator runtime/JSON/SAF 성공으로 해석하지 않습니다.
+

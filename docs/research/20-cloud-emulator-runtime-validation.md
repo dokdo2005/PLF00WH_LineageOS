@@ -28,3 +28,5 @@ workflow 실행 결과는 아래 상태를 개별적으로 기록한다.
 실행하지 않은 항목은 `Unknown / Not run`으로 유지한다. Phase 2.4.2와 Phase 2.4.9는 계속 `HOLD`다.
 
 첫 수동 실행 `50638509490`은 `sdkmanager: command not found`로 SDK setup 단계에서 실패했다. KVM, emulator boot, APK installation, instrumentation, runtime JSON 및 analyzer round-trip 단계에는 도달하지 않았으며, 이를 runtime 실패로 해석하지 않는다. workflow에는 SHA-pinned Android SDK setup action을 추가했다.
+
+두 번째이자 마지막 수동 실행 `50638676606`은 SDK setup 이후 KVM 사전 검사에서 `/dev/kvm is unavailable or not writable on this runner`로 `Blocked`되었다. 정책에 따라 가상화 제한을 우회하지 않았고, emulator boot, APK installation, Activity launch, instrumentation, runtime-generated JSON, Python analyzer round-trip, SAF export는 실행되지 않았다. 따라서 Plan C의 실제 runtime 검증은 `Blocked / Not run`이다.
