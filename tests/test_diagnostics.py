@@ -4,11 +4,11 @@ from pathlib import Path
 import pytest
 
 from plf00wh_diag.adapters import (
-    adb_tool_metadata, diff_usb_devices, enumerate_macos_system_profiler, infer_mode, parse_adb_observation,
+    adb_tool_metadata, diff_usb_devices, enumerate_macos_system_profiler, identify_firmware_profile, infer_mode, parse_adb_observation,
     parse_ioreg_usb, parse_macos_system_profiler, parse_sw_vers, parse_usb_fixture,
 )
 from plf00wh_diag.cli import build_report, main
-from plf00wh_diag.model import ConnectionMode, ModelStatus
+from plf00wh_diag.model import ConnectionMode, FirmwareProfile, ModelStatus
 from plf00wh_diag.runner import UnsafeCommand, validate_command
 
 
@@ -114,6 +114,20 @@ def test_adb_metadata_records_host_binary_without_device_access(monkeypatch):
     metadata = adb_tool_metadata(FakeRunner())
     assert metadata["path"] == "/opt/adb"
     assert metadata["version"] == "Android Debug Bridge version 36.0.0"
+
+
+def test_ab767_requires_kernel_and_firmware_number_not_usb_identity():
+    assert identify_firmware_profile("4.19.193-ab767", 767) == FirmwareProfile.AB767
+    assert identify_firmware_profile("4.19.193-ab767", 673) == FirmwareProfile.UNKNOWN
+    assert identify_firmware_profile(None, 767) == FirmwareProfile.UNKNOWN
+
+
+def test_cli_report_can_record_synthetic_ab767_inference(tmp_path: Path):
+    fixture = tmp_path / "usb.txt"
+    fixture.write_text("")
+    report = build_report(fixture, "4.19.193-ab767", "767")
+    assert report.firmware_profile == FirmwareProfile.AB767.value
+    assert any(item.get("status") == "Inferred" for item in report.evidence)
 
 
 def test_usb_baseline_diff_ignores_serial_identity():

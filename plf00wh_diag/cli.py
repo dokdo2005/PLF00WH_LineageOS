@@ -6,12 +6,12 @@ import platform
 from pathlib import Path
 
 from . import __version__
-from .adapters import adb_tool_metadata, available_tools, diff_usb_devices, enumerate_linux_sysfs, enumerate_macos_system_profiler, infer_mode, parse_usb_fixture
-from .model import ConnectionMode, DiagnosticReport, ModelStatus, USBDevice
+from .adapters import adb_tool_metadata, available_tools, diff_usb_devices, enumerate_linux_sysfs, enumerate_macos_system_profiler, identify_firmware_profile, infer_mode, parse_usb_fixture
+from .model import ConnectionMode, DiagnosticReport, FirmwareProfile, ModelStatus, USBDevice
 from .runner import CommandRunner
 
 
-def build_report(fixture: Path | None = None) -> DiagnosticReport:
+def build_report(fixture: Path | None = None, kernel: str | None = None, firmware_number: str | None = None) -> DiagnosticReport:
     report = DiagnosticReport(tool_version=__version__)
     errors: list[str] = []
     runner = CommandRunner()
@@ -33,6 +33,16 @@ def build_report(fixture: Path | None = None) -> DiagnosticReport:
     report.external_tool_versions = {name: ("available" if present else "missing") for name, present in available_tools().items()}
     report.external_tool_versions["adb_metadata"] = adb_tool_metadata(runner)
     report.executed_commands = [result.summary() for result in runner.history]
+    if kernel is not None or firmware_number is not None:
+        profile = identify_firmware_profile(kernel, firmware_number)
+        report.firmware_profile = profile.value
+        report.evidence.append({
+            "status": "Inferred" if profile != FirmwareProfile.UNKNOWN else "Unknown",
+            "source": "automatic kernel + firmware number rule",
+            "kernel": kernel,
+            "firmware_number": firmware_number,
+            "firmware_profile": profile.value,
+        })
     report.evidence.append({"status": "Unknown", "fact": "No PLF00WH model verification was attempted."})
     return report
 
@@ -44,8 +54,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--save-baseline", type=Path)
+    parser.add_argument("--kernel")
+    parser.add_argument("--firmware-number")
     args = parser.parse_args(argv)
-    report = build_report(args.fixture)
+    report = build_report(args.fixture, args.kernel, args.firmware_number)
     if args.baseline and args.baseline.is_file():
         baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
         before = [USBDevice(**device) for device in baseline.get("usb_devices", [])]

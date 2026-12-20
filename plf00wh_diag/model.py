@@ -31,6 +31,7 @@ class FirmwareProfile(str, Enum):
     UNKNOWN = "PLF00WH_UNKNOWN"
     AB326 = "PLF00WH_AB326"
     AB673 = "PLF00WH_AB673"
+    AB767 = "PLF00WH_AB767"
 
 
 @dataclass

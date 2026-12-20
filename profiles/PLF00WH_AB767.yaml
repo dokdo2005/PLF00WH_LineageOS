@@ -1,0 +1,48 @@
+schema_version: "1.0"
+model: PLF00WH
+product: TOSS_Front
+firmware_profile: PLF00WH_AB767
+
+# These values are device observations supplied for Phase 2.4.3. They are
+# profile evidence, not an installation or compatibility verdict.
+observed:
+  status: Confirmed
+  source: "Android Settings screen and prior USB/ADB diagnostic result"
+  soc: RK3399
+  ram_gib: 2
+  storage_gib: 16
+  android_release: "11"
+  expected_api_level: 30
+  kernel: "4.19.193-ab767"
+  kernel_build: "#1 Mon Jun 29 15:50:45 CST 2026"
+  security_patch: "2024-09-05"
+  android_build: "767 release-keys"
+  toss_software: "3.1.46"
+  firmware_number: 767
+  sv: "2.0.31.A"
+  usb:
+    vid: "2207"
+    pid: "0006"
+    vendor: SUNMI
+  adb:
+    authentication: authorized
+    shell: closed
+    sync: closed
+
+identification:
+  method: "kernel string + firmware number"
+  automatic_rule: "4.19.193-ab767 and firmware_number 767"
+  usb_vid_pid_sufficient: false
+  installation_compatibility_verified: false
+
+unknown:
+  - userspace ABI
+  - Treble / VNDK / VINTF
+  - A/B and Dynamic Partitions
+  - GPT structure
+  - eMMC manufacturer and model
+  - AVB configuration
+  - bootloader lock state
+  - Loader and MaskROM communication
+  - stock firmware recovery feasibility
+  - GSI boot feasibility

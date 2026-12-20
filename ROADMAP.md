@@ -28,6 +28,10 @@ PLF00WH 전용 host tool과 공식 배포물의 provenance/SHA-256/dry-run 검�
 
 제조사·공식 문서 기반의 안전한 진입 방법만 조사한다. RECOV/MaskROM 방식, 부트로더 상태와 파티션 구조는 근거가 없으면 Unknown으로 유지한다.
 
+## Phase 2.4.3 — PLF00WH AB767 Firmware Identification (완료)
+
+실기기 제공 정보로 `PLF00WH_AB767` 프로파일과 synthetic regression test를 추가했다. `4.19.193-ab767`와 Firmware number `767` 조합만 프로파일 근거로 사용하며, USB VID/PID는 transport evidence로만 취급한다. GSI 호환성, userspace ABI, Treble/VNDK/VINTF, 파티션, AVB, 부트로더, Loader/MaskROM과 복구 절차는 Unknown이다. 공개 조사 결과와 출처는 Phase 2.4.3 보고서에 기록했다.
+
 ## Phase 2.2 — 읽기 전용 실기기 진단 (superseded)
 
 사용자 승인 후에만 모델 문자열, USB VID/PID/serial, Loader/MaskROM 식별, GPT·파티션 표, 부트 이미지 메타데이터를 읽고 해시를 기록한다. 첫 단계에서는 쓰기 명령을 차단한다.

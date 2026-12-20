@@ -7,11 +7,24 @@ import platform
 from pathlib import Path
 from typing import Iterable
 
-from .model import ConnectionMode, USBDevice
+from .model import ConnectionMode, FirmwareProfile, USBDevice
 from .runner import CommandRunner
 
 
 ROCKCHIP_VID = "2207"
+
+
+def identify_firmware_profile(kernel: str | None, firmware_number: str | int | None) -> FirmwareProfile:
+    """Infer an AB profile only from explicit kernel and firmware-number evidence.
+
+    USB VID/PID is intentionally not an input: 2207:0006 identifies a USB
+    transport, not a PLF00WH firmware profile.
+    """
+    normalized_kernel = (kernel or "").strip().lower()
+    normalized_number = str(firmware_number or "").strip().lower()
+    if re.search(r"(?:^|[^0-9])4\.19\.193-ab767(?:[^0-9]|$)", normalized_kernel) and normalized_number == "767":
+        return FirmwareProfile.AB767
+    return FirmwareProfile.UNKNOWN
 
 
 def parse_usb_fixture(lines: Iterable[str]) -> list[USBDevice]:
