@@ -24,13 +24,17 @@ PLF00WH의 macOS 실기기 관찰 결과를 반영했다. `system_profiler` 빈 
 
 PLF00WH 전용 host tool과 공식 배포물의 provenance/SHA-256/dry-run 검증을 연구한다. RAM Loader 업로드와 쓰기 동작은 승인 전 구현·실행하지 않는다.
 
-## Phase 2.4.2 — 공식 Loader/Recovery 진입 방법 연구 (계획)
+## Phase 2.4.2 — 공식 Loader/Recovery 진입 방법 연구 (HOLD)
 
-제조사·공식 문서 기반의 안전한 진입 방법만 조사한다. RECOV/MaskROM 방식, 부트로더 상태와 파티션 구조는 근거가 없으면 Unknown으로 유지한다.
+제조사·공식 문서 기반의 안전한 진입 방법만 조사한다. AB767 공식 recovery path, 비파괴 진입 근거, 실패 시 복귀 경로가 확인되지 않아 보류한다. RECOV/MaskROM 방식, 부트로더 상태와 파티션 구조는 근거가 없으면 Unknown으로 유지한다.
 
 ## Phase 2.4.3 — PLF00WH AB767 Firmware Identification (완료)
 
 실기기 제공 정보로 `PLF00WH_AB767` 프로파일과 synthetic regression test를 추가했다. `4.19.193-ab767`와 Firmware number `767` 조합만 프로파일 근거로 사용하며, USB VID/PID는 transport evidence로만 취급한다. GSI 호환성, userspace ABI, Treble/VNDK/VINTF, 파티션, AVB, 부트로더, Loader/MaskROM과 복구 절차는 Unknown이다. 공개 조사 결과와 출처는 Phase 2.4.3 보고서에 기록했다.
+
+## Phase 2.4.4 — AB767 Stock Firmware and Recovery Research (완료, 2.4.2 HOLD 유지)
+
+공식 AB767 firmware, service manual, RECOV 기능, recovery image, AB767 kernel source를 공개 자료에서 확인하지 못했다. PLF02WH AB799 자료는 PLF00WH 비적용으로 제외했다. 정상 Android에서 Rockusb 미감지와 host `rkdeveloptool` build 성공을 분리해 기록하고, 복구 readiness 전 항목을 Unknown/HOLD 중심으로 평가했다. 실기기 복구 검증은 수행하지 않았다.
 
 ## Phase 2.2 — 읽기 전용 실기기 진단 (superseded)
 

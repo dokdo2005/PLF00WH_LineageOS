@@ -46,3 +46,22 @@ unknown:
   - Loader and MaskROM communication
   - stock firmware recovery feasibility
   - GSI boot feasibility
+
+recovery_readiness:
+  status: HOLD
+  as_of: "2026-12-20"
+  official_stock_firmware: Unknown
+  official_recovery_procedure: Unknown
+  non_destructive_loader_entry: Unknown
+  loader_communication: Unknown
+  storage_read: Unknown
+  partition_structure: Unknown
+  authorized_system_backup: Unknown
+  backup_integrity_verification: Inferred
+  stock_restore: Unknown
+  initialization_or_brick_risk: Inferred
+  phase_2_4_2: HOLD
+  reason: "No PLF00WH AB767-specific official recovery path or validated rollback path is public."
+  excluded_sources:
+    - "PLF02WH AB799 procedures and binaries"
+    - "Unverified firmware, loaders, partition maps, and recovery images"
