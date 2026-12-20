@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0", "synthetic": true, "export_kind": "android_public_api",
+  "device": {"model": "PLF00WH", "firmware_profile": "PLF00WH_AB767"},
+  "evidence": [
+    {"key": "android.api.minimum_level", "value": 31, "status": "Unknown"}
+  ]
+}

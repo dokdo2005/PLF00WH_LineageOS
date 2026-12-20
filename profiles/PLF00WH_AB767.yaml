@@ -82,3 +82,25 @@ phase_2_4_5:
     lineageos_target_version: Unknown
     gsi_compatibility: Unknown
   safety: "Offline research only; no device commands, installation, boot experiment, partition access, or unverified binary execution."
+
+phase_2_4_7:
+  name: Non-invasive Evidence Acquisition Research
+  status: complete
+  evidence_paths:
+    android_settings: Reported
+    android_public_api_contract: Confirmed
+    ab767_public_api_values: Unknown
+    offline_metadata: Confirmed
+  collector_apk:
+    design_only: true
+    built_signed_installed_or_run: false
+    normal_public_api_only: true
+    synthetic_exports_promoted_to_profile: false
+  schema: "1.0 android_public_api allowlist"
+  phase_2_4_8: "GO for offline prototype and emulator-only test; AB767 installation remains out of scope"
+  phase_2_4_2: HOLD
+  unknown:
+    - actual AB767 public API results
+    - HAL and peripheral operation
+    - Treble / VNDK / VINTF
+    - partitions / AVB / bootloader / recovery / Loader

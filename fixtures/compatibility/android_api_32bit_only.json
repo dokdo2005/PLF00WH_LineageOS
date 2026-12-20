@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0", "synthetic": true, "export_kind": "android_public_api",
+  "device": {"model": "PLF00WH", "firmware_profile": "PLF00WH_AB767"},
+  "evidence": [
+    {"key": "android.abi.supported", "value": ["armeabi-v7a", "armeabi"], "status": "Reported"},
+    {"key": "android.abi.supported_32_bit", "value": ["armeabi-v7a", "armeabi"], "status": "Reported"},
+    {"key": "android.abi.supported_64_bit", "value": [], "status": "Reported"},
+    {"key": "android.process.is64_bit", "value": false, "status": "Reported"}
+  ]
+}

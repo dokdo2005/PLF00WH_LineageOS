@@ -19,6 +19,33 @@ MAX_INPUT_BYTES = 1_048_576
 STATUSES = {"Confirmed", "Reported", "Inferred", "Unknown"}
 OUTCOMES = {"Compatible", "Incompatible", "Unknown", "Blocked"}
 
+ANDROID_API_EXPORT_KIND = "android_public_api"
+ANDROID_API_ALLOWED_KEYS = {
+    "android.build.model", "android.build.device", "android.build.product",
+    "android.build.hardware", "android.build.board", "android.version.release",
+    "android.version.sdk_int", "android.version.security_patch",
+    "android.abi.supported", "android.abi.supported_32_bit",
+    "android.abi.supported_64_bit", "android.process.is64_bit",
+    "android.memory.total_bytes", "android.memory.available_bytes",
+    "android.memory.low_ram_device", "android.storage.filesystem.total_bytes",
+    "android.storage.filesystem.available_bytes", "android.graphics.gl.vendor",
+    "android.graphics.gl.renderer", "android.graphics.gl.version",
+    "android.display.width_px", "android.display.height_px",
+    "android.display.density_dpi", "android.display.refresh_rate_hz",
+    "android.display.supported_modes", "android.api.minimum_level",
+    "android.feature.opengles", "android.feature.vulkan",
+    "android.feature.touchscreen", "android.feature.wifi",
+    "android.feature.bluetooth", "android.feature.usb_host",
+    "android.feature.usb_accessory", "android.feature.audio_output",
+    "android.feature.audio_low_latency", "android.feature.sensor_accelerometer",
+    "android.feature.sensor_gyroscope", "android.feature.sensor_light",
+}
+ANDROID_API_PRIVATE_TOKENS = (
+    "serial", "imei", "meid", "mac", "ssid", "bssid", "account", "token",
+    "credential", "private_key", "certificate", "auth", "payment", "psam",
+    "security_partition", "installed_app", "raw_log", "user_path",
+)
+
 GSI_CANDIDATES: tuple[dict[str, Any], ...] = (
     {"version": "18.1", "android_release": "11", "api_level": 30, "abi": "arm64", "vendor_interface": "Treble/VNDK/VINTF", "kernel": "4.19 baseline comparison", "partition": "A/B or A-only must be evidenced", "avb": "boot-chain compatibility required", "source_reference": "https://source.android.com/docs/core/tests/vts/gsi", "requirement_confidence": "Confirmed platform requirement; device fit Unknown"},
     {"version": "19.1", "android_release": "12L", "api_level": 32, "abi": "arm64", "vendor_interface": "Treble/VNDK/VINTF", "kernel": "vendor kernel/framework compatibility required", "partition": "layout must be evidenced", "avb": "boot-chain compatibility required", "source_reference": "https://source.android.com/docs/core/tests/vts/gsi", "requirement_confidence": "Reported/Confirmed platform requirements; device fit Unknown"},
@@ -99,6 +126,10 @@ def validate_document(document: Any, expected_model: str = "PLF00WH", expected_p
         for field in ("applicable_model", "applicable_profile", "limitations"):
             if field in item and not isinstance(item[field], (str, list, type(None))):
                 errors.append(f"evidence[{index}].{field} has an invalid type")
+        if document.get("export_kind") == ANDROID_API_EXPORT_KIND:
+            key = item.get("key")
+            if isinstance(key, str) and (key not in ANDROID_API_ALLOWED_KEYS or any(token in key.lower() for token in ANDROID_API_PRIVATE_TOKENS)):
+                errors.append(f"privacy-sensitive or non-allowlisted Android API key is rejected: {key}")
     return errors
 
 
@@ -222,6 +253,52 @@ def _bool(value: Any) -> bool | None:
     return None
 
 
+def _android_api_analysis(records: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    def item(*keys: str) -> dict[str, Any]:
+        value, status, conflict = _value(records, *keys)
+        return {"value": value, "status": status, "conflict": conflict}
+
+    supported = item("android.abi.supported")
+    supported_value = supported["value"] if isinstance(supported["value"], list) else []
+    process = item("android.process.is64_bit")
+    return {
+        "identity": {key: item(f"android.build.{key}") for key in ("model", "device", "product", "hardware", "board")},
+        "android_version": {key: item(f"android.version.{key}") for key in ("release", "sdk_int", "security_patch")},
+        "abi": {
+            "supported_abis": {**supported, "value": supported_value or None},
+            "supported_32_bit": item("android.abi.supported_32_bit"),
+            "supported_64_bit": item("android.abi.supported_64_bit"),
+            "process_is64_bit": process,
+            "interpretation": "App process bitness and supported ABI lists are separate from SoC architecture.",
+        },
+        "memory_storage": {
+            "total_bytes": item("android.memory.total_bytes"),
+            "available_bytes": item("android.memory.available_bytes"),
+            "low_ram_device": item("android.memory.low_ram_device"),
+            "filesystem_total_bytes": item("android.storage.filesystem.total_bytes"),
+            "filesystem_available_bytes": item("android.storage.filesystem.available_bytes"),
+            "limitation": "RAM and filesystem capacity do not identify physical RAM or eMMC model.",
+        },
+        "graphics_display": {
+            f"android.graphics.gl.{key}": item(f"android.graphics.gl.{key}") for key in ("vendor", "renderer", "version")
+        } | {f"android.display.{key}": item(f"android.display.{key}") for key in ("width_px", "height_px", "density_dpi", "refresh_rate_hz", "supported_modes")},
+        "framework_features": {
+            key.removeprefix("android.feature."): {**record, "declaration_only": True}
+            for key, values in records.items() if key.startswith("android.feature.")
+            for record in [{"value": _value(records, key)[0], "status": _value(records, key)[1], "conflict": _value(records, key)[2]}]
+        },
+        "unsupported_api_fields": [
+            record["key"] for values in records.values() for record in values
+            if record["key"] == "android.api.minimum_level" and isinstance(record.get("value"), int) and record["value"] > 30
+        ],
+        "limitations": [
+            "Framework feature declarations are not proof that a HAL or peripheral works.",
+            "GL strings identify the exposed renderer, not complete driver compatibility.",
+            "Public APIs do not expose GPT, partitions, AVB, bootloader, Loader, or MaskROM state.",
+        ],
+    }
+
+
 def analyze(document: dict[str, Any]) -> dict[str, Any]:
     errors = validate_document(document)
     if errors:
@@ -302,6 +379,7 @@ def analyze(document: dict[str, Any]) -> dict[str, Any]:
         gsi_matrix.append(item)
 
     status_counts = {status: sum(record.get("status") == status for record in document["evidence"]) for status in STATUSES}
+    android_api_analysis = _android_api_analysis(records) if document.get("export_kind") == ANDROID_API_EXPORT_KIND else None
     return {
         "schema_version": SCHEMA_VERSION,
         "device": document.get("device", {}),
@@ -317,6 +395,7 @@ def analyze(document: dict[str, Any]) -> dict[str, Any]:
         "blocking_factors": blockers,
         "recovery_readiness": {"value": recovery, "status": recovery_status, "conflict": recovery_conflict},
         "installation_readiness": "Blocked" if recovery_hold else "Unknown",
+        "android_api_analysis": android_api_analysis,
         "limitations": ["Offline metadata analysis only", "No libvintf validation", "No external command execution", "No image, disk, partition, or GSI artifact access", "Compatible is never emitted without complete device-specific evidence"],
     }
 

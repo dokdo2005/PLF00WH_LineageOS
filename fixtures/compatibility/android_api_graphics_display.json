@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0", "synthetic": true, "export_kind": "android_public_api",
+  "device": {"model": "PLF00WH", "firmware_profile": "PLF00WH_AB767"},
+  "evidence": [
+    {"key": "android.graphics.gl.vendor", "value": "synthetic vendor", "status": "Reported"},
+    {"key": "android.graphics.gl.renderer", "value": "synthetic renderer", "status": "Reported"},
+    {"key": "android.graphics.gl.version", "value": "OpenGL ES 3.2 synthetic", "status": "Reported"},
+    {"key": "android.display.width_px", "value": 1080, "status": "Reported"},
+    {"key": "android.display.height_px", "value": 1920, "status": "Reported"},
+    {"key": "android.display.density_dpi", "value": 420, "status": "Reported"},
+    {"key": "android.display.refresh_rate_hz", "value": 60.0, "status": "Reported"}
+  ]
+}

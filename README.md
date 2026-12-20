@@ -33,3 +33,5 @@ AB767 순정 firmware·복구 조사와 readiness 평가는 [Phase 2.4.4 보고�
 
 Phase 2.4.6 오프라인 compatibility analyzer는 [연구 문서](docs/research/14-offline-compatibility-analysis.md)와 [안전/사용 문서](docs/hardware/09-compatibility-analyzer.md)를 참조하십시오. 정제된 JSON/properties/XML/metadata만 분석하며, recovery `HOLD` 때문에 설치 readiness는 `Blocked`로 유지됩니다.
 
+Phase 2.4.7 비침습 증거 수집 연구는 [연구 결과](docs/research/15-non-invasive-evidence-acquisition.md), [Android API matrix](docs/research/16-android-public-api-matrix.md), [Collector 설계](docs/design/01-evidence-collector-apk.md), [schema mapping](docs/design/02-evidence-schema-android-api-mapping.md), [수집 경계](docs/hardware/10-evidence-acquisition-boundaries.md)를 참조하십시오. `android_public_api` synthetic export만 analyzer에 입력하며, APK는 빌드·설치·실행하지 않았습니다. Phase 2.4.8은 offline prototype/emulator-only 범위에서만 GO이고, Phase 2.4.2 recovery `HOLD`는 유지됩니다.
+
