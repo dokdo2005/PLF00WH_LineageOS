@@ -31,3 +31,5 @@ AB767 순정 firmware·복구 조사와 readiness 평가는 [Phase 2.4.4 보고�
 
 독립 RK3399 플랫폼·kernel·LineageOS 연구는 [platform research](docs/research/09-rk3399-platform-research.md), [kernel source comparison](docs/research/10-kernel-source-comparison.md), [LineageOS matrix](docs/research/11-lineageos-version-matrix.md), [community comparison](docs/research/12-community-project-comparison.md), [hardware matrix](docs/hardware/08-hardware-compatibility-matrix.md), [porting strategy](docs/research/13-porting-strategy.md)에 정리했습니다. RK3399 일반 기능과 PLF00WH 실제 구현을 구분하며, 최종 설치 버전이나 porting 전략은 확정하지 않습니다.
 
+Phase 2.4.6 오프라인 compatibility analyzer는 [연구 문서](docs/research/14-offline-compatibility-analysis.md)와 [안전/사용 문서](docs/hardware/09-compatibility-analyzer.md)를 참조하십시오. 정제된 JSON/properties/XML/metadata만 분석하며, recovery `HOLD` 때문에 설치 readiness는 `Blocked`로 유지됩니다.
+

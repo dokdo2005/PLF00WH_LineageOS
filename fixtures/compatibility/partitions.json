@@ -1,0 +1,11 @@
+{
+  "ab_layout": false,
+  "dynamic_partitions": true,
+  "super_partition": {"size_bytes": 2147483648},
+  "partition.system": {"size_bytes": 1073741824},
+  "partition.vendor": {"size_bytes": 536870912},
+  "candidate_images": {
+    "system": {"size_bytes": 1000000000},
+    "vendor": {"size_bytes": 600000000}
+  }
+}

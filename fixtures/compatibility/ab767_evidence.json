@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "device": {"model": "PLF00WH", "firmware_profile": "PLF00WH_AB767"},
+  "evidence": [
+    {"key": "soc_architecture", "value": "arm64", "status": "Reported", "source": "synthetic AB767 profile"},
+    {"key": "kernel_architecture", "value": "arm64", "status": "Unknown", "source": "synthetic missing evidence"},
+    {"key": "kernel_version", "value": "4.19.193-ab767", "status": "Confirmed", "source": "synthetic owner-provided observation"},
+    {"key": "android_release", "value": "11", "status": "Confirmed", "source": "synthetic owner-provided observation"},
+    {"key": "recovery_readiness", "value": "HOLD", "status": "Confirmed", "source": "synthetic Phase 2.4.4 assessment"}
+  ]
+}

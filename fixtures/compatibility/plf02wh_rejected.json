@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0",
+  "device": {"model": "PLF02WH", "firmware_profile": "PLF02WH_AB799"},
+  "evidence": [{"key": "soc_architecture", "value": "arm64", "status": "Reported", "source": "wrong-model synthetic fixture"}]
+}

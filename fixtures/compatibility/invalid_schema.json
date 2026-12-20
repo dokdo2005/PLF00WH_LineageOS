@@ -1,0 +1,5 @@
+{
+  "schema_version": "9.9",
+  "device": {"model": "PLF00WH", "firmware_profile": "PLF00WH_AB767"},
+  "evidence": [{"key": "cpu_architecture", "value": "arm64", "status": "Maybe"}]
+}

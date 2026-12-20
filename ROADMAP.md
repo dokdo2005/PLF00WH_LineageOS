@@ -40,6 +40,10 @@ PLF00WH 전용 host tool과 공식 배포물의 provenance/SHA-256/dry-run 검�
 
 RK3399 일반 플랫폼 기능, 공개 Linux/Rockchip/Android/LineageOS kernel 후보, 커뮤니티 프로젝트, LineageOS 18.1~22.x 비교, PLF00WH AB767 하드웨어 compatibility matrix와 A/B/C porting strategy를 문서화했다. 제조사 문의를 필수 조건으로 추가하지 않았다. RK3399 일반 사양이나 타 보드 소스를 AB767 구현·kernel source·호환성 증거로 승격하지 않았으며, 설치 버전과 porting 전략은 확정하지 않았다.
 
+## Phase 2.4.6 — Offline Compatibility Analyzer Development (진행/구현 완료, 2.4.2 HOLD 유지)
+
+정제된 evidence JSON, Android properties, VINTF XML, partition/AVB/boot metadata와 kernel config를 외부 명령 없이 분석하는 compatibility CLI와 schema를 추가했다. 입력 제한·XML 안전성·privacy masking·PLF00WH/AB767 범위 검증·ABI/Treble/VNDK/VINTF/partition/AVB 분석·GSI 후보 matrix·recovery HOLD enforcement를 synthetic fixture로 검증한다. 실제 AB767 evidence는 변경하지 않으며, Unknown을 Compatible로 승격하지 않는다.
+
 ## Phase 2.2 — 읽기 전용 실기기 진단 (superseded)
 
 사용자 승인 후에만 모델 문자열, USB VID/PID/serial, Loader/MaskROM 식별, GPT·파티션 표, 부트 이미지 메타데이터를 읽고 해시를 기록한다. 첫 단계에서는 쓰기 명령을 차단한다.
