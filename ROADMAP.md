@@ -48,6 +48,10 @@ RK3399 일반 플랫폼 기능, 공개 Linux/Rockchip/Android/LineageOS kernel �
 
 Kotlin/Native Views prototype을 `android/evidence-collector/`에 추가했다. 공개 API collector, schema 1.0 mapper/validator, privacy allowlist, preview와 SAF user-approved JSON export를 포함하며 모든 export는 synthetic으로 강제한다. API 30 호환 범위에서 compile/target SDK 35, min SDK 30을 사용한다. 로컬 debug build, unit test, lint는 통과했지만 emulator instrumentation과 UI/export round-trip은 실행하지 않았다. 실제 PLF00WH 설치·실행은 승인하지 않으며 Phase 2.4.9 실기기 검증은 `HOLD`다.
 
+## Phase 2.4.8.1 — Evidence Collector Emulator Validation (부분 완료, runtime HOLD)
+
+macOS arm64 host에서 공식 Android 11/API 30 `google_apis/arm64-v8a` image와 `PLF00WH_API30_ARM64` AVD를 생성했다. Hypervisor.framework와 SDK image는 확인했지만, emulator가 `emulator-5554 offline`에서 online으로 전환되지 않고 QEMU thread hang으로 종료됐다. 따라서 APK 설치, Activity/runtime collector, SAF export와 APK-generated JSON의 Python round-trip은 `Not run / Unknown`으로 유지한다. 실제 PLF00WH 접근은 하지 않았고 Phase 2.4.2 및 2.4.9 `HOLD`를 유지한다.
+
 ## Phase 2.4.7 — Non-invasive Evidence Acquisition Research (완료, 2.4.2 HOLD 유지)
 
 Android Settings, Android 11 public API contract와 offline metadata의 증거 범위를 비교하고, `PLF00WH Evidence Collector`를 구현하지 않는 설계로 문서화했다. `android_public_api` allowlist schema와 ABI/process bitness, memory/storage, GL/display, feature declaration synthetic fixtures를 offline analyzer에 통합했다. 개인정보·비allowlist key는 거부하며, synthetic 결과는 AB767 profile evidence로 승격하지 않는다. Phase 2.4.8은 offline prototype 및 emulator-only test에 한해 GO로 평가하고, AB767 설치/실행은 승인하지 않는다.

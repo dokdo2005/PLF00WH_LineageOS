@@ -37,3 +37,5 @@ Phase 2.4.7 비침습 증거 수집 연구는 [연구 결과](docs/research/15-n
 
 Phase 2.4.8 prototype source는 [android/evidence-collector](android/evidence-collector/)와 [구현 문서](docs/design/02-evidence-collector-implementation.md), [prototype 보고서](docs/research/17-evidence-collector-prototype.md)를 참조하십시오. debug APK는 로컬에서만 생성되며 커밋하지 않습니다. 권한 없는 공개 API와 사용자 승인 SAF export만 사용하고, emulator가 확보되지 않은 실행은 성공으로 기록하지 않습니다.
 
+Phase 2.4.8.1 emulator 검증은 [검증 보고서](docs/research/18-evidence-collector-emulator-validation.md)와 [emulator 안전 경계](docs/hardware/12-evidence-collector-emulator-setup.md)에 기록했습니다. API 30 ARM64 AVD 생성은 가능했지만 emulator가 `offline` 상태에서 QEMU hang으로 종료되어 APK 설치, runtime 수집, SAF export, 실제 JSON round-trip은 `Not run / Unknown`입니다.
+
