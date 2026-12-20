@@ -16,6 +16,14 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-30;google_apis;x86_64"
+      - name: Check KVM and emulator acceleration
+        run: |
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo "BLOCKED: /dev/kvm is unavailable or not writable on this runner" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 78
+          fi
+          emulator -accel-check | tee "$RUNNER_TEMP/accel-check.txt"
+          grep -Eqi 'KVM.*(is installed|usable|works)' "$RUNNER_TEMP/accel-check.txt"
       - name: Create isolated AVD
         run: |
           echo "no" | avdmanager create avd -n PLF00WH_API30_X86_64 -k "system-images;android-30;google_apis;x86_64" -d pixel_2
@@ -24,14 +32,42 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
       - name: Boot only the created emulator
         run: |
-          emulator -avd PLF00WH_API30_X86_64 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          test -z "$(adb devices | awk 'NR>1 && $1!="" {print $1}')"
+          emulator -avd PLF00WH_API30_X86_64 -port 5556 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
           echo $! >"$RUNNER_TEMP/emulator.pid"
-          adb wait-for-device
-          timeout 180 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = "1" ]; do sleep 2; done'
-          test "$(adb devices | awk 'NR>1 && $1!="" {print $1}' | wc -l | tr -d " ")" = "1"
+          export ANDROID_SERIAL=emulator-5556
+          echo "ANDROID_SERIAL=$ANDROID_SERIAL" >> "$GITHUB_ENV"
+          timeout 180 adb -s "$ANDROID_SERIAL" wait-for-device
+          timeout 180 bash -c 'until [ "$(adb -s "$ANDROID_SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = "1" ]; do sleep 2; done'
+          test "$(adb devices | awk 'NR>1 && $1!="" {print $1" "$2}' | grep -c "^$ANDROID_SERIAL device$")" = "1"
+          echo "Booted only $ANDROID_SERIAL" >> "$GITHUB_STEP_SUMMARY"
       - name: Install and run instrumentation on the emulator only
         working-directory: android/evidence-collector
-        run: ./gradlew --no-daemon connectedDebugAndroidTest
+        run: |
+          adb -s "$ANDROID_SERIAL" install -r app/build/outputs/apk/debug/app-debug.apk
+          ANDROID_SERIAL="$ANDROID_SERIAL" ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Recover runtime JSON and run Python analyzer round-trip
+        env:
+          PACKAGE: io.github.dokdo2005.plf00wh.evidencecollector.debug
+        run: |
+          adb -s "$ANDROID_SERIAL" exec-out run-as "$PACKAGE" cat cache/instrumentation-evidence.json > "$RUNNER_TEMP/emulator-evidence.json"
+          python3 -m plf00wh_diag.cli compatibility validate --input "$RUNNER_TEMP/emulator-evidence.json"
+          python3 -m plf00wh_diag.cli compatibility analyze --input "$RUNNER_TEMP/emulator-evidence.json" >/dev/null
+          python3 -m plf00wh_diag.cli compatibility matrix --input "$RUNNER_TEMP/emulator-evidence.json" >/dev/null
+          python3 -m plf00wh_diag.cli compatibility report --input "$RUNNER_TEMP/emulator-evidence.json" --format json >/dev/null
+          python3 -m plf00wh_diag.cli compatibility report --input "$RUNNER_TEMP/emulator-evidence.json" --format text | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          data = json.loads(Path(os.environ["RUNNER_TEMP"], "emulator-evidence.json").read_text(encoding="utf-8"))
+          assert data["schema_version"] == "1.0"
+          assert data["synthetic"] is True
+          assert data["export_kind"] == "android_public_api"
+          assert data["device"]["firmware_profile"] == "unknown"
+          assert all("serial" not in str(item.get("key", "")).lower() for item in data["evidence"])
+          PY
+          echo "Runtime-generated JSON analyzer round-trip: PASS" >> "$GITHUB_STEP_SUMMARY"
       - name: Always stop only the created emulator
         if: always()
         run: |

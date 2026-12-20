@@ -41,3 +41,5 @@ Phase 2.4.8.1 emulator 검증은 [검증 보고서](docs/research/18-evidence-co
 
 Phase 2.4.8.2 대체 runtime 연구는 [emulator recovery 보고서](docs/research/19-emulator-recovery-and-alternative-validation.md)와 [대체 emulator setup](docs/hardware/13-alternative-emulator-setup.md)에 기록했습니다. API 30 ARM64 macOS는 `Blocked`, API 35 ARM64는 image 미설치로 `Not run`, API 30 x86_64 Linux는 manual-dispatch workflow만 준비했습니다. 성공하지 않은 runtime/SAF/JSON round-trip은 성공으로 표시하지 않습니다.
 
+Phase 2.4.8.3 cloud runtime workflow 보강과 실행 결과는 [cloud emulator validation](docs/research/20-cloud-emulator-runtime-validation.md)에 기록합니다. KVM/acceleration, emulator serial, boot timeout, runtime-generated JSON 회수와 Python analyzer round-trip을 검사하며, SAF 검증은 별도 결과로 표시합니다.
+
