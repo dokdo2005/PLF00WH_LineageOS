@@ -9,7 +9,7 @@
 | macOS | ProductVersion `27.2.1`, BuildVersion `26B131` | Confirmed |
 | Host architecture | `arm64` | Confirmed |
 | JDK | OpenJDK `17.0.13` | Confirmed |
-| SDK | `/Users/lwh-mac/Library/Android/sdk` | Confirmed locally; path not committed |
+| SDK | `$HOME/Library/Android/sdk` | Confirmed locally; user path redacted |
 | Emulator | `37.3.10.0` | Confirmed |
 | Platform image | `android-30/google_apis/arm64-v8a` | Confirmed |
 | AVD | `PLF00WH_API30_ARM64`, created from official image | Confirmed |

@@ -52,6 +52,10 @@ Kotlin/Native Views prototype을 `android/evidence-collector/`에 추가했다. 
 
 macOS arm64 host에서 공식 Android 11/API 30 `google_apis/arm64-v8a` image와 `PLF00WH_API30_ARM64` AVD를 생성했다. Hypervisor.framework와 SDK image는 확인했지만, emulator가 `emulator-5554 offline`에서 online으로 전환되지 않고 QEMU thread hang으로 종료됐다. 따라서 APK 설치, Activity/runtime collector, SAF export와 APK-generated JSON의 Python round-trip은 `Not run / Unknown`으로 유지한다. 실제 PLF00WH 접근은 하지 않았고 Phase 2.4.2 및 2.4.9 `HOLD`를 유지한다.
 
+## Phase 2.4.8.2 — Emulator Recovery & Alternative Runtime Validation (부분 완료, runtime HOLD)
+
+Phase 2.4.8.1의 사용자 경로 문서를 `$HOME` 형태로 정정했다. Plan A API 30 ARM64 macOS는 기존 두 번의 QEMU hang으로 `Blocked`다. Plan B API 35 ARM64 image는 로컬에 없어 다운로드하지 않았으므로 `Not run`이다. Plan C API 30 x86_64 Linux는 수동 실행 전용 emulator workflow와 launcher instrumentation test를 준비했지만 아직 dispatch하지 않았다. API 35 또는 x86_64 성공은 API 30 ARM64 또는 PLF00WH 검증으로 승격하지 않는다. Phase 2.4.2와 2.4.9는 `HOLD`다.
+
 ## Phase 2.4.7 — Non-invasive Evidence Acquisition Research (완료, 2.4.2 HOLD 유지)
 
 Android Settings, Android 11 public API contract와 offline metadata의 증거 범위를 비교하고, `PLF00WH Evidence Collector`를 구현하지 않는 설계로 문서화했다. `android_public_api` allowlist schema와 ABI/process bitness, memory/storage, GL/display, feature declaration synthetic fixtures를 offline analyzer에 통합했다. 개인정보·비allowlist key는 거부하며, synthetic 결과는 AB767 profile evidence로 승격하지 않는다. Phase 2.4.8은 offline prototype 및 emulator-only test에 한해 GO로 평가하고, AB767 설치/실행은 승인하지 않는다.

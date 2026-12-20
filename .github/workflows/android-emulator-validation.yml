@@ -1,0 +1,39 @@
+name: Android Emulator Validation (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api30-x86_64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Accept SDK licenses and install official API 30 image
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "emulator" "system-images;android-30;google_apis;x86_64"
+      - name: Create isolated AVD
+        run: |
+          echo "no" | avdmanager create avd -n PLF00WH_API30_X86_64 -k "system-images;android-30;google_apis;x86_64" -d pixel_2
+      - name: Build and run unit/lint checks
+        working-directory: android/evidence-collector
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - name: Boot only the created emulator
+        run: |
+          emulator -avd PLF00WH_API30_X86_64 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 2048 >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          echo $! >"$RUNNER_TEMP/emulator.pid"
+          adb wait-for-device
+          timeout 180 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")" = "1" ]; do sleep 2; done'
+          test "$(adb devices | awk 'NR>1 && $1!="" {print $1}' | wc -l | tr -d " ")" = "1"
+      - name: Install and run instrumentation on the emulator only
+        working-directory: android/evidence-collector
+        run: ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Always stop only the created emulator
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/emulator.pid" ]; then kill "$(cat "$RUNNER_TEMP/emulator.pid")" 2>/dev/null || true; fi
+          rm -f "$RUNNER_TEMP/emulator.pid"

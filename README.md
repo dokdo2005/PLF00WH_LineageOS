@@ -39,3 +39,5 @@ Phase 2.4.8 prototype source는 [android/evidence-collector](android/evidence-co
 
 Phase 2.4.8.1 emulator 검증은 [검증 보고서](docs/research/18-evidence-collector-emulator-validation.md)와 [emulator 안전 경계](docs/hardware/12-evidence-collector-emulator-setup.md)에 기록했습니다. API 30 ARM64 AVD 생성은 가능했지만 emulator가 `offline` 상태에서 QEMU hang으로 종료되어 APK 설치, runtime 수집, SAF export, 실제 JSON round-trip은 `Not run / Unknown`입니다.
 
+Phase 2.4.8.2 대체 runtime 연구는 [emulator recovery 보고서](docs/research/19-emulator-recovery-and-alternative-validation.md)와 [대체 emulator setup](docs/hardware/13-alternative-emulator-setup.md)에 기록했습니다. API 30 ARM64 macOS는 `Blocked`, API 35 ARM64는 image 미설치로 `Not run`, API 30 x86_64 Linux는 manual-dispatch workflow만 준비했습니다. 성공하지 않은 runtime/SAF/JSON round-trip은 성공으로 표시하지 않습니다.
+
